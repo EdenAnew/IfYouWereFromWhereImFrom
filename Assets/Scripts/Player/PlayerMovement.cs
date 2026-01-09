@@ -2,24 +2,23 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
 {
     public Transform camPos;
-    [SerializeField]
     private CharacterController control;
 
+    public Vector3 movementDirections;
     public float speed, jumpForce, gravity, fallingGravityMultiplier = 15;
     public float crouchScale = 1f;
     private float x, y;
     private float previousHeight;
     private bool jumpPressed, jumpOccured, crouchPressed, crouching;
 
-    private Vector3 movementDirections;
-
     // Start is called before the first frame update
     void Start()
     {
+        control = GetComponent<CharacterController>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -106,6 +105,15 @@ public class PlayerMovement : MonoBehaviour
             control.height += crouchScale;
             transform.position += new Vector3(0, crouchScale / 2, 0);
             crouching = false;
+        }
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Rigidbody rb = hit.gameObject.GetComponent<Rigidbody>();
+        if(rb != null)
+        {
+            rb.AddForce(movementDirections);
         }
     }
 }
