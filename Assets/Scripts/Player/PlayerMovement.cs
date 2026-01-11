@@ -111,7 +111,7 @@ public class PlayerMovement : MonoBehaviour
     private void OnControllerColliderHit(ControllerColliderHit hit)
     {
         Rigidbody rb = hit.gameObject.GetComponent<Rigidbody>();
-        if(rb != null)
+        if(rb != null && rb.isKinematic == false)
         {
             rb.AddForce(movementDirections);
         }

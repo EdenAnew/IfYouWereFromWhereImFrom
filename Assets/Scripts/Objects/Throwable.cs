@@ -11,7 +11,7 @@ public class Throwable : MonoBehaviour, I_Interactable
     public string DescriptionText { get { return localDescriptionText; } }
 
     public Rigidbody rb;
-    public float sphereCastSize = 2f;
+    public bool thrown = false;
     [SerializeField]
     float throwMultiplier, upForceMultiplier;
     void Start()
@@ -43,6 +43,13 @@ public class Throwable : MonoBehaviour, I_Interactable
     public void Throw(Vector3 throwDirection)
     {
         rb.isKinematic = false;
+        thrown = true;
         rb.AddForce(throwDirection * throwMultiplier + Vector3.up * upForceMultiplier, ForceMode.Impulse);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.tag != "Enemy" && collision.gameObject.tag != "Player")
+            thrown = false;
     }
 }
