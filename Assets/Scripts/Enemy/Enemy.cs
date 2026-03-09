@@ -19,17 +19,35 @@ public class Enemy : MonoBehaviour
     private bool movementAllowed = true;
 
     private Vector3 positionLastFrame;
-    private Vector3 lastKnownPosition;
+    protected Vector3 lastKnownPosition;
     private Vector3 wanderPosition;
     private Rigidbody rb;
     private NavMeshAgent navAgent;
-    private GameObject target;
+    protected GameObject target;
+
+    private SpriteRenderer spriteRenderer;
+    [SerializeField]
+    private Sprite alive;
+    [SerializeField]
+    private Sprite dead;
     // Start is called before the first frame update
     void Start()
     {
-        //SET SPRITE
+        Setup();
+    }
+
+    void FixedUpdate()
+    {
+        if(movementAllowed)
+            HandleMovement();
+    }
+
+    public virtual void Setup()
+    {
         rb = GetComponent<Rigidbody>();
         navAgent = GetComponent<NavMeshAgent>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer.sprite = alive;
 
         // Might be best to change later
         if (GameObject.Find("Player"))
@@ -39,12 +57,6 @@ public class Enemy : MonoBehaviour
 
         wanderPosition = Vector3.zero;
         lastKnownPosition = Vector3.zero;
-    }
-
-    void FixedUpdate()
-    {
-        if(movementAllowed)
-            HandleMovement();
     }
 
     void HandleMovement()
@@ -144,7 +156,6 @@ public class Enemy : MonoBehaviour
 
     void Explode()
     {
-        movementAllowed = false;
         // Do particles
         Destroy(this.gameObject, 0.5f);
     }
@@ -160,14 +171,13 @@ public class Enemy : MonoBehaviour
 
     IEnumerator Knockout()
     {
-        movementAllowed = false;
-        // CHANGE TO DEATH SPRITE
-        navAgent.SetDestination(transform.position);
         yield return new WaitForSeconds(knockoutTime);
-        // BLINK SPRITE
+        spriteRenderer.color = new Color(1, 1, 1, 0.8f);
+        spriteRenderer.sprite = alive;
         yield return new WaitForSeconds(1f);
         movementAllowed = true;
-        // CHANGE TO NORMAL SPRITE
+        spriteRenderer.color = new Color(1, 1, 1, 1);
+        spriteRenderer.sprite = alive;
     }
 
     private void OnTriggerEnter(Collider other)
@@ -180,6 +190,9 @@ public class Enemy : MonoBehaviour
         Throwable throwObj = collision.gameObject.GetComponent<Throwable>();
         if (throwObj != null && throwObj.thrown && movementAllowed)
         {
+            movementAllowed = false;
+            spriteRenderer.sprite = dead;
+            navAgent.SetDestination(transform.position);
             int random = Random.Range(0, 10);
             if (random == 0)
                 Explode();
